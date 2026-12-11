@@ -1,6 +1,6 @@
 # Jobify Devel
 
-Plataforma de búsqueda de empleo desarrollada con una arquitectura moderna de microservicios (monolito modular) utilizando Laravel y React.
+Job search platform built as a modular monolith: a Laravel REST API and a React single-page app, running behind Nginx in Docker.
 
 ## 🚀 Tech Stack
 
@@ -8,36 +8,36 @@ Plataforma de búsqueda de empleo desarrollada con una arquitectura moderna de m
 - **Frontend:** React 18 + Vite
 - **Database:** MySQL 8.0
 - **Infrastructure:** Docker & Docker Compose
-- **Server:** Nginx (Reverse Proxy)
+- **Server:** Nginx (reverse proxy)
 
-## 📂 Estructura del Proyecto
+## 📂 Project Structure
 
 ```
 jobify-devel/
-├── backend/            # API Laravel
+├── backend/            # Laravel API
 │   ├── app/
 │   ├── database/
 │   └── routes/
-├── frontend/           # SPA React
+├── frontend/           # React SPA
 │   ├── src/
 │   └── public/
-├── nginx/              # Configuración del servidor web
-└── docker-compose.yml  # Orquestación de contenedores
+├── nginx/              # Web server configuration
+└── docker-compose.yml  # Container orchestration
 ```
 
-## 🛠️ Instalación y Configuración
+## 🛠️ Setup
 
-### Opción A: Docker (Recomendado)
+### Option A: Docker (recommended)
 
-1.  **Clonar el repositorio:**
+1.  **Clone the repository:**
 
     ```bash
-    git clone <url-del-repo>
+    git clone https://github.com/Isalvan/jobify-devel.git
     cd jobify-devel
     ```
 
-2.  **Variables de Entorno:**
-    Copiar los archivos de ejemplo.
+2.  **Environment variables:**
+    Copy the example files.
 
     ```bash
     cp backend/.env.example backend/.env
@@ -45,13 +45,13 @@ jobify-devel/
     cp .env-example .env
     ```
 
-3.  **Levantar Contenedores:**
+3.  **Start the containers:**
 
     ```bash
     docker-compose up -d --build
     ```
 
-4.  **Configuración del Backend (dentro del contenedor):**
+4.  **Set up the backend (inside the container):**
 
     ```bash
     docker-compose exec backend composer install
@@ -60,13 +60,13 @@ jobify-devel/
     docker-compose exec backend php artisan storage:link
     ```
 
-5.  **Acceso:**
-    - Web App: [http://localhost](http://localhost)
+5.  **Access:**
+    - Web app: [http://localhost](http://localhost)
     - API: [http://localhost/api](http://localhost/api)
 
-### Opción B: Desarrollo Local (Sin Docker)
+### Option B: Local development (without Docker)
 
-**Requisitos:** PHP 8.2+, Composer, Node.js 18+, MySQL.
+**Requirements:** PHP 8.2+, Composer, Node.js 18+, MySQL.
 
 1.  **Backend:**
 
@@ -75,7 +75,7 @@ jobify-devel/
     cp .env.example .env
     composer install
     php artisan key:generate
-    # Configurar DB en .env
+    # Configure the database in .env
     php artisan migrate --seed
     php artisan serve
     ```
@@ -88,24 +88,24 @@ jobify-devel/
     npm run dev
     ```
 
-## 🔑 Credenciales de Prueba (Seeders)
+## 🔑 Test Accounts (Seeders)
 
-El sistema se inicializa con usuarios de prueba para cada rol:
+The seeders create one test user per role:
 
-| Rol           | Email                 | Contraseña |
+| Role          | Email                 | Password   |
 | ------------- | --------------------- | ---------- |
 | **Admin**     | `admin@jobify.com`    | `password` |
-| **Candidato** | `usuario@jobify.com`  | `password` |
-| **Empresa**   | `empresa@jobify.com`  | `password` |
-| **Empleado**  | `empleado@jobify.com` | `password` |
+| **Candidate** | `usuario@jobify.com`  | `password` |
+| **Company**   | `empresa@jobify.com`  | `password` |
+| **Employee**  | `empleado@jobify.com` | `password` |
 
-## 🤝 Contribución
+## 🤝 Contributing
 
-1.  Crear una rama para tu feature: `git checkout -b feature/mi-nueva-feature`
-2.  Hacer commit de tus cambios: `git commit -m 'feat: Agrega nueva funcionalidad'`
-3.  Push a la rama: `git push origin feature/mi-nueva-feature`
-4.  Abrir un Pull Request.
+1.  Create a branch for your feature: `git checkout -b feature/my-new-feature`
+2.  Commit your changes: `git commit -m 'feat: add new feature'`
+3.  Push the branch: `git push origin feature/my-new-feature`
+4.  Open a pull request.
 
-## 📝 Licencia
+## 📝 License
 
-Este proyecto es software open-source licenciado bajo la [MIT license](https://opensource.org/licenses/MIT).
+This project is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
