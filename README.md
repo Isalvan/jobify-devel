@@ -108,4 +108,4 @@ The seeders create one test user per role:
 
 ## 📝 License
 
-This project is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-source software licensed under the [MIT license](LICENSE).
