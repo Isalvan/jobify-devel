@@ -25,7 +25,7 @@ class TrabajoController extends Controller
      *     )
      * )
      */
-    public function index(Request )
+    public function index(Request $request)
     {
         $query = Trabajo::query()->with(['empresa.usuario']);
 
@@ -233,8 +233,13 @@ class TrabajoController extends Controller
      *     )
      * )
      */
-    public function show(Trabajo $trabajo)
+    public function show(Request $request, Trabajo $trabajo)
     {
+        // Los borradores solo los ve quien puede editarlos
+        if ($trabajo->estado === 'borrador' && !$request->user('sanctum')?->can('update', $trabajo)) {
+            abort(404);
+        }
+
         $trabajo->load(['empresa.usuario'])
             ->loadCount('valoraciones')
             ->loadAggregate('valoraciones', 'puntuacion', 'avg');

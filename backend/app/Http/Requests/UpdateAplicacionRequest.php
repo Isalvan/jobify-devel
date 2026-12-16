@@ -39,7 +39,7 @@ class UpdateAplicacionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'estado' => ['required', 'in:PENDIENTE,VISTO,EN_PROCESO,FINALISTA,ACEPTADO,RECHAZADO,ACEPTADA,RECHAZADA,pendiente,aceptado,rechazado'],
+            'estado' => ['required', 'in:PENDIENTE,VISTO,EN_PROCESO,FINALISTA,ACEPTADO,RECHAZADO'],
         ];
     }
 }

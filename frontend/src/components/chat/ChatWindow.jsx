@@ -106,6 +106,7 @@ const ChatWindow = ({ conversationId, initiatingUserId, onMessageSent }) => {
             }, 100);
         } catch (error) {
             console.error('Error sending message:', error);
+            alert(error.message);
         } finally {
             setSending(false);
         }

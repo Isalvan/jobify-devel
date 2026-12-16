@@ -14,7 +14,7 @@ class StoreDocumentoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'aplicacion_id' => ['required', 'exists:aplicaciones,id'],
+            'aplicacion_id' => ['required', 'exists:aplicacions,id'],
             'archivo' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,png', 'max:5120'], // 5MB
             'tipo' => ['nullable', 'string', 'max:50'],
         ];

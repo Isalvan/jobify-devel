@@ -65,7 +65,7 @@ class StoreEmpresaRequest extends FormRequest
         return [
             'descripcion' => ['required', 'string'],
             'sector' => ['required', 'string', 'max:255'],
-            'tamano_empresa' => ['nullable', 'string', 'max:50'],
+            'tamano_empresa' => ['required', 'in:1-10,11-50,51-200,201-500,+500'],
             'ubicacion' => ['required', 'string', 'max:255'],
             'web' => ['nullable', 'url', 'max:255'],
         ];

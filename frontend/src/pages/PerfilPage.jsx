@@ -43,6 +43,7 @@ function PerfilPage() {
             const commonData = {
                 id: data.id,
                 rol: data.rol,
+                verPrivado: data.email !== undefined,
                 nombre: data.nombre || '',
                 email: data.email || '',
                 telefono: data.telefono || '',
@@ -219,30 +220,6 @@ function PerfilPage() {
         } catch (err) {
             console.error(err);
             alert("Error al guardar los cambios.");
-        }
-    };
-
-    const handleBuyCredits = async () => {
-        const amountStr = window.prompt("¿Cuántos créditos (impresiones) deseas comprar? (1€ = 10 Créditos)", "500");
-        if (!amountStr) return;
-
-        const amount = parseInt(amountStr);
-        if (isNaN(amount) || amount <= 0) {
-            alert("Por favor, introduce una cantidad válida.");
-            return;
-        }
-
-        try {
-            const response = await userService.addCredits(userData.relationId, amount);
-            // Actualizar el estado local
-            setUserData(prev => ({
-                ...prev,
-                impresionesRestantes: response.impresiones_restantes
-            }));
-            alert(`¡Compra realizada con éxito! Ahora tienes ${response.impresiones_restantes} créditos.`);
-        } catch (error) {
-            console.error("Error comprando créditos:", error);
-            alert("Error al procesar la compra. Inténtalo de nuevo.");
         }
     };
 
@@ -491,12 +468,14 @@ function PerfilPage() {
                         </h2>
                         <div className="row g-3">
 
+                            {userData.verPrivado && (
                             <div className="col-md-6">
                                 <div className="mb-3">
                                     <label className="small text-muted mb-1 d-block">Email</label>
                                     <p className="mb-0 fw-medium text-dark bg-light p-2 rounded">{userData.email}</p>
                                 </div>
                             </div>
+                            )}
 
                             <div className="col-md-6">
                                 <div className="mb-3">
@@ -516,6 +495,7 @@ function PerfilPage() {
                                 </div>
                             )}
 
+                            {userData.verPrivado && (
                             <div className="col-md-6">
                                 <div className="mb-3">
                                     <label className="small text-muted mb-1 d-block">Teléfono</label>
@@ -523,6 +503,7 @@ function PerfilPage() {
                                         : <input type="tel" className="form-control" value={editData.telefono} onChange={(e) => handleChange('telefono', e.target.value)} />}
                                 </div>
                             </div>
+                            )}
 
                             {(isCandidato || isEmpresa) && (
                                 <div className="col-md-6">
@@ -544,7 +525,7 @@ function PerfilPage() {
                                 </div>
                             )}
 
-                            {!isEmpresa && (
+                            {!isEmpresa && userData.verPrivado && (
                                 <div className="col-md-6">
                                     <div className="mb-3">
                                         <label className="small text-muted mb-1 d-block">Curriculum Vitae</label>
@@ -566,7 +547,7 @@ function PerfilPage() {
                                 </div>
                             )}
 
-                            {!isEmpresa && (
+                            {!isEmpresa && userData.verPrivado && (
                                 <div className="col-md-6">
                                     <div className="mb-3">
                                         <label className="small text-muted mb-1 d-block">Fecha de nacimiento</label>
@@ -599,10 +580,7 @@ function PerfilPage() {
                                     <span className="material-symbols-outlined text-warning fs-3">monetization_on</span>
                                     <span className="display-6 fw-bold text-dark lh-1">{userData.impresionesRestantes}</span>
                                 </div>
-                                <p className="small text-muted mb-3">Las impresiones permiten que tus ofertas sean vistas como destacadas.</p>
-                                <button className="btn-premium w-100 justify-content-center mb-2" onClick={handleBuyCredits}>
-                                    Comprar Créditos
-                                </button>
+                                <p className="small text-muted mb-3">Las impresiones permiten que tu empresa aparezca como destacada. Las carga un administrador.</p>
                                 <Link to="/facturacion" className="btn btn-outline-secondary w-100 justify-content-center d-flex align-items-center gap-2">
                                     <span className="material-symbols-outlined fs-6">receipt_long</span>
                                     Ver Facturación
@@ -653,8 +631,8 @@ function PerfilPage() {
                                                         </Link>
                                                         <p className="text-muted small mb-0">{app.trabajo.empresa?.nombre}</p>
                                                     </div>
-                                                    <span className={`badge rounded-pill fw-normal shadow-sm ${app.estado === 'ACEPTADA' ? 'bg-success-subtle text-success border border-success-subtle' :
-                                                        app.estado === 'RECHAZADA' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'
+                                                    <span className={`badge rounded-pill fw-normal shadow-sm ${['ACEPTADO', 'FINALISTA'].includes(app.estado) ? 'bg-success-subtle text-success border border-success-subtle' :
+                                                        app.estado === 'RECHAZADO' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'
                                                         }`}>
                                                         {app.estado}
                                                     </span>

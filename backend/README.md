@@ -1,10 +1,10 @@
 # Jobify Backend API
 
-API RESTful desarrollada en Laravel 11 que alimenta la plataforma Jobify.
+API RESTful desarrollada en Laravel 12 que alimenta la plataforma Jobify.
 
 ## 🛠 Tech Stack
 
--   **Framework:** Laravel 11
+-   **Framework:** Laravel 12
 -   **PHP:** 8.2+
 -   **Database:** MySQL / MariaDB
 -   **Auth:** Laravel Sanctum (SPA Authentication)

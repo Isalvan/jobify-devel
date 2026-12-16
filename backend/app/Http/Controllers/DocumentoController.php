@@ -7,7 +7,7 @@ use App\Models\Aplicacion;
 use App\Http\Resources\DocumentoResource;
 use App\Http\Requests\StoreDocumentoRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ArchivoPrivado;
 use OpenApi\Annotations as OA;
 
 class DocumentoController extends Controller
@@ -56,7 +56,7 @@ class DocumentoController extends Controller
         }
 
         $file = $request->file('archivo');
-        $path = $file->store('documentos', 'public');
+        $path = $file->store('documentos', 'local');
 
         $documento = Documento::create([
             'aplicacion_id' => $request->aplicacion_id,
@@ -89,6 +89,6 @@ class DocumentoController extends Controller
     {
         $this->authorize('view', $documento);
 
-        return Storage::disk('public')->download($documento->ruta_archivo);
+        return ArchivoPrivado::disco($documento->ruta_archivo)->download($documento->ruta_archivo);
     }
 }

@@ -18,10 +18,10 @@ use App\Http\Controllers\ChatController;
 
 // Rutas Públicas de Autenticación
 // Route to proxy storage files
-Route::get('/storage/{path}', [StorageController::class, 'download'])->where('path', '.*');
+Route::get('/storage/{path}', [StorageController::class, 'download'])->where('path', '.*')->name('storage.file');
 
 Route::post('/register', [AuthController::class, 'store']);
-Route::post('/login', [AuthController::class, 'authenticate']);
+Route::post('/login', [AuthController::class, 'authenticate'])->middleware('throttle:login');
 
 Route::get('/login', function () {
     return response()->json(['message' => 'Unauthorized. Please login.'], 401);
@@ -38,7 +38,9 @@ Route::get('/usuarios/{usuario}', [UsuarioController::class, 'show']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', function (Request $request) {
-        return $request->user()->load(['candidato', 'empresa', 'empleado']);
+        return new \App\Http\Resources\UsuarioResource(
+            $request->user()->load(['candidato', 'empresa', 'empleado'])
+        );
     });
 
     Route::middleware('role:empresa,empleado,administrador')->group(function () {
@@ -54,14 +56,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/aplicaciones/{aplicacion}', [AplicacionController::class, 'destroy']);
 
     Route::get('/empresas/destacadas', [EmpresaController::class, 'destacadas'])->withoutMiddleware('auth:sanctum');
-    Route::post('/empresas/{empresa}/creditos', [EmpresaController::class, 'addCredits']);
+    Route::post('/empresas/{empresa}/creditos', [EmpresaController::class, 'addCredits'])->middleware('role:administrador');
     Route::apiResource('empresas', EmpresaController::class);
 
-    Route::apiResource('candidatos', CandidatoController::class);
+    Route::apiResource('candidatos', CandidatoController::class)->except(['destroy']);
 
-    Route::apiResource('documentos', DocumentoController::class);
-    Route::apiResource('valoraciones', ValoracionController::class)->parameters(['valoraciones' => 'valoracion']);
-    Route::apiResource('empleados', EmpleadoController::class);
+    Route::apiResource('documentos', DocumentoController::class)->only(['store', 'show']);
+    Route::apiResource('valoraciones', ValoracionController::class)->only(['index', 'store', 'destroy'])->parameters(['valoraciones' => 'valoracion']);
+    Route::apiResource('empleados', EmpleadoController::class)->except(['store']);
 
     Route::apiResource('usuarios', UsuarioController::class)->except(['store', 'destroy', 'index', 'show']);
 

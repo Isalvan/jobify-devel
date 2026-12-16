@@ -69,7 +69,7 @@ function CrearOfertaPage() {
                 await jobService.updateJob(id, payload);
                 navigate(`/ofertas/${id}`);
             } else {
-                const response = await jobService.createJob(payload);
+                const response = await jobService.createJob({ ...payload, estado: 'publicado' });
                 navigate(`/ofertas/${response.data.id}`);
             }
         } catch (err) {

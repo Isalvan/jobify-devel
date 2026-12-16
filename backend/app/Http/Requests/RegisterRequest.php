@@ -34,13 +34,17 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'tipo' => ['nullable', 'in:CANDIDATO,EMPRESA'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email:rfc,dns', 'max:255', 'unique:usuarios'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:usuarios'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'apellidos' => ['required', 'string', 'max:255'],
+            'apellidos' => ['exclude_if:tipo,EMPRESA', 'required', 'string', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'fecha_nacimiento' => ['required', 'date'],
-            'descripcion' => ['nullable', 'string'],
+            'fecha_nacimiento' => ['exclude_if:tipo,EMPRESA', 'required', 'date'],
+            'descripcion' => ['nullable', 'required_if:tipo,EMPRESA', 'string'],
+            'sector' => ['nullable', 'required_if:tipo,EMPRESA', 'string', 'max:100'],
+            'tamano_empresa' => ['nullable', 'required_if:tipo,EMPRESA', 'in:1-10,11-50,51-200,201-500,+500'],
+            'web' => ['nullable', 'url', 'max:255'],
             'ubicacion' => ['required', 'string', 'max:255'],
         ];
     }
@@ -56,6 +60,9 @@ class RegisterRequest extends FormRequest
             'password.required' => 'La contraseña es obligatoria.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'descripcion.required_if' => 'La descripción de la empresa es obligatoria.',
+            'sector.required_if' => 'El sector es obligatorio.',
+            'tamano_empresa.required_if' => 'El tamaño de la empresa es obligatorio.',
             'apellidos.required' => 'Los apellidos son obligatorios.',
             'telefono.max' => 'El teléfono es demasiado largo.',
             'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',

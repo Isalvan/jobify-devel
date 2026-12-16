@@ -4,7 +4,7 @@ Aplicación Single Page Application (SPA) desarrollada en React que sirve como i
 
 ## 🛠 Tech Stack
 
-- **Framework:** React 18
+- **Framework:** React 19
 - **Build Tool:** Vite
 - **Estilos:** CSS Modules / Vanilla CSS moderno.
 - **Routing:** React Router DOM

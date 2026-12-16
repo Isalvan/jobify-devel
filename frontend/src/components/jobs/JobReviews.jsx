@@ -84,11 +84,7 @@ function JobReviews({ oferta, user, onReviewAdded }) {
             if (onReviewAdded) onReviewAdded();
 
         } catch (error) {
-            if (error.response && (error.response.status === 409 || error.response.status === 403)) {
-                setRatingFeedback({ type: 'warning', message: error.response.data.message });
-            } else {
-                setRatingFeedback({ type: 'danger', message: 'Error al enviar la valoración.' });
-            }
+            setRatingFeedback({ type: 'danger', message: error.message || 'Error al enviar la valoración.' });
         } finally {
             setSubmittingRating(false);
         }
@@ -110,7 +106,7 @@ function JobReviews({ oferta, user, onReviewAdded }) {
                 </div>
             </div>
 
-            {user?.rol === 'CANDIDATO' ? (
+            {user?.rol === 'CANDIDATO' && oferta.mi_aplicacion ? (
                 <div className="bg-light p-4 rounded-3 mb-4 border-start border-4 border-primary shadow-sm">
                     <h5 className="h6 fw-bold mb-3">Comparte tu experiencia</h5>
                     {ratingFeedback ? (
@@ -164,7 +160,7 @@ function JobReviews({ oferta, user, onReviewAdded }) {
                 </div>
             ) : (
                 <div className="alert alert-light border text-center text-muted small mb-4">
-                    Inicia sesión como candidato para valorar esta oferta.
+                    {user?.rol === 'CANDIDATO' ? 'Solo puedes valorar ofertas a las que has aplicado.' : 'Inicia sesión como candidato para valorar esta oferta.'}
                 </div>
             )}
 

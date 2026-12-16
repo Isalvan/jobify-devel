@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use OpenApi\Annotations as OA;
 use App\Models\Candidato;
+use App\Models\Empresa;
 use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
@@ -46,6 +47,13 @@ class AuthController extends Controller
 
         /** @var \App\Models\Usuario $user */
         $user = Auth::user();
+
+        if ($user->estado !== 'ACTIVO') {
+            throw ValidationException::withMessages([
+                'email' => 'Esta cuenta está desactivada.',
+            ]);
+        }
+
         $user->load(['candidato', 'empresa', 'empleado']);
         $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -95,27 +103,40 @@ class AuthController extends Controller
     public function store(RegisterRequest $request)
     {
         return DB::transaction(function () use ($request) {
+            $esEmpresa = $request->tipo === 'EMPRESA';
+
             // 1. Crear Usuario
             $user = Usuario::create([
                 'nombre' => $request->name,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'telefono' => $request->telefono,
-                'rol' => 'CANDIDATO',
+                'rol' => $esEmpresa ? 'EMPRESA' : 'CANDIDATO',
                 'estado' => 'ACTIVO',
             ]);
 
-            // 2. Crear Candidato asociado
-            Candidato::create([
-                'usuario_id' => $user->id,
-                'apellidos' => $request->apellidos,
-                'fecha_nacimiento' => $request->fecha_nacimiento,
-                'descripcion' => $request->descripcion,
-                'ubicacion' => $request->ubicacion,
-            ]);
+            // 2. Crear el perfil asociado
+            if ($esEmpresa) {
+                Empresa::create([
+                    'usuario_id' => $user->id,
+                    'descripcion' => $request->descripcion,
+                    'sector' => $request->sector,
+                    'tamano_empresa' => $request->tamano_empresa,
+                    'ubicacion' => $request->ubicacion,
+                    'web' => $request->web,
+                ]);
+            } else {
+                Candidato::create([
+                    'usuario_id' => $user->id,
+                    'apellidos' => $request->apellidos,
+                    'fecha_nacimiento' => $request->fecha_nacimiento,
+                    'descripcion' => $request->descripcion,
+                    'ubicacion' => $request->ubicacion,
+                ]);
+            }
 
             $token = $user->createToken('auth_token')->plainTextToken;
-            $user->load(['candidato']);
+            $user->load(['candidato', 'empresa']);
 
             return response()->json([
                 'message' => 'Usuario registrado exitosamente',

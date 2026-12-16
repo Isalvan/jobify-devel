@@ -121,6 +121,12 @@ class Usuario extends Authenticatable
      */
     protected static function booted(): void
     {
+        static::deleting(function (Usuario $usuario) {
+            // empleados no tiene borrado en cascada en la base de datos
+            $usuario->empresa?->empleados()->delete();
+            $usuario->empleado()->delete();
+        });
+
         static::creating(function (Usuario $usuario) {
             if (empty($usuario->foto_perfil)) {
                 $name = urlencode($usuario->nombre);
@@ -162,6 +168,52 @@ class Usuario extends Authenticatable
     public function setNameAttribute($value)
     {
         $this->attributes['nombre'] = $value;
+    }
+
+    public function empresaGestionada()
+    {
+        return $this->empresa ?? $this->empleado?->empresa;
+    }
+
+    private ?array $candidatosVisibles = null;
+
+    /**
+     * Email, teléfono, fecha de nacimiento y CV: solo para uno mismo, el admin
+     * o la empresa en la que ha aplicado.
+     */
+    public function puedeVerDatosPrivadosDe(int $usuarioId): bool
+    {
+        if ($this->id === $usuarioId || $this->esAdministrador()) {
+            return true;
+        }
+
+        if (!$empresa = $this->empresaGestionada()) {
+            return false;
+        }
+
+        $this->candidatosVisibles ??= Candidato::whereHas(
+            'aplicaciones',
+            fn ($q) => $q->porEmpresa($empresa->id)
+        )->pluck('usuario_id')->all();
+
+        return in_array($usuarioId, $this->candidatosVisibles);
+    }
+
+    /**
+     * Solo hay chat entre un candidato y la empresa a la que ha aplicado.
+     */
+    public function puedeChatearCon(Usuario $otro): bool
+    {
+        if ($this->esAdministrador() || $otro->esAdministrador()) {
+            return true;
+        }
+
+        [$candidato, $empresa] = $this->candidato
+            ? [$this->candidato, $otro->empresaGestionada()]
+            : [$otro->candidato, $this->empresaGestionada()];
+
+        return $candidato && $empresa
+            && Aplicacion::porCandidato($candidato->id)->porEmpresa($empresa->id)->exists();
     }
 
     public function gestion()

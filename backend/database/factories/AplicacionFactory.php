@@ -17,7 +17,7 @@ class AplicacionFactory extends Factory
             'trabajo_id' => Trabajo::factory(),
             'candidato_id' => Candidato::factory(),
             'mensaje' => fake()->realText(200),
-            'estado' => fake()->randomElement(['PENDIENTE', 'ACEPTADA', 'RECHAZADA', 'EN_PROCESO']),
+            'estado' => fake()->randomElement(['PENDIENTE', 'ACEPTADO', 'RECHAZADO', 'EN_PROCESO']),
             'fecha_aplicacion' => fake()->dateTimeBetween('-6 months', 'now'),
             'created_at' => fake()->dateTimeBetween('-6 months', 'now'),
             'updated_at' => fake()->dateTimeBetween('-3 months', 'now'),
