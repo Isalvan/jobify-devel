@@ -4,8 +4,8 @@ Job search platform built as a modular monolith: a Laravel REST API and a React 
 
 ## 🚀 Tech Stack
 
-- **Backend:** Laravel 11 (PHP 8.2+)
-- **Frontend:** React 18 + Vite
+- **Backend:** Laravel 12 (PHP 8.2+)
+- **Frontend:** React 19 + Vite
 - **Database:** MySQL 8.0
 - **Infrastructure:** Docker & Docker Compose
 - **Server:** Nginx (reverse proxy)
@@ -58,6 +58,7 @@ jobify-devel/
     docker-compose exec backend php artisan key:generate
     docker-compose exec backend php artisan migrate --seed
     docker-compose exec backend php artisan storage:link
+    docker-compose exec backend chown -R www-data:www-data storage bootstrap/cache
     ```
 
 5.  **Access:**
