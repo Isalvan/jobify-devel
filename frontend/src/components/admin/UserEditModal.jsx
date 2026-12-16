@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { userService } from '../../services/userService';
-import { companyService } from '../../services/companyService';
 
 function UserEditModal({ show, onHide, user, onUpdate }) {
     const [formData, setFormData] = useState({
@@ -49,7 +48,6 @@ function UserEditModal({ show, onHide, user, onUpdate }) {
             const userPayload = {
                 nombre: formData.nombre,
                 email: formData.email,
-                rol: formData.rol,
                 estado: formData.estado
             };
 
@@ -65,7 +63,7 @@ function UserEditModal({ show, onHide, user, onUpdate }) {
                     descripcion: formData.descripcion,
                     ubicacion: formData.ubicacion
                 };
-                await companyService.updateCompany(user.empresa.id, companyPayload);
+                await userService.updateEmpresa(user.empresa.id, companyPayload);
             }
 
             onUpdate && onUpdate();
@@ -125,7 +123,7 @@ function UserEditModal({ show, onHide, user, onUpdate }) {
                                             className="form-select"
                                             name="rol"
                                             value={formData.rol}
-                                            onChange={handleChange}
+                                            disabled
                                         >
                                             <option value="CANDIDATO">Candidato</option>
                                             <option value="EMPRESA">Empresa</option>
@@ -145,7 +143,6 @@ function UserEditModal({ show, onHide, user, onUpdate }) {
                                         >
                                             <option value="ACTIVO">Activo</option>
                                             <option value="INACTIVO">Inactivo</option>
-                                            <option value="BLOQUEADO">Bloqueado</option>
                                         </select>
                                     </div>
                                 </div>
@@ -178,9 +175,9 @@ function UserEditModal({ show, onHide, user, onUpdate }) {
                                                     onChange={handleChange}
                                                 >
                                                     <option value="">Seleccionar...</option>
-                                                    <option value="Pequeña">Pequeña</option>
-                                                    <option value="Mediana">Mediana</option>
-                                                    <option value="Grande">Grande</option>
+                                                    {['1-10', '11-50', '51-200', '201-500', '+500'].map(t => (
+                                                        <option key={t} value={t}>{t}</option>
+                                                    ))}
                                                 </select>
                                             </div>
                                         </div>

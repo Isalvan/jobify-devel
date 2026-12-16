@@ -62,16 +62,13 @@ export const api = {
     getFileUrl: (path) => {
         if (!path) return '';
 
-        // Use current window location to derive the base URL
-        const domain = window.location.origin;
-
         // If it's already an absolute URL
         if (path.startsWith('http')) {
             // If it contains /storage/, assume it's a misconfigured local URL (e.g. localhost) 
             // and try to fix it by extracting the relative path.
             if (path.includes('/storage/')) {
                 const relativePart = path.split('/storage/')[1];
-                return `${domain}/api/storage/${relativePart}`;
+                return `${API_URL}/storage/${relativePart}`;
             }
             // Otherwise assume it's a valid external URL (e.g. placehold.co)
             return path;
@@ -84,6 +81,6 @@ export const api = {
             cleanPath = cleanPath.substring(8);
         }
 
-        return `${domain}/api/storage/${cleanPath}`;
+        return `${API_URL}/storage/${cleanPath}`;
     }
 };

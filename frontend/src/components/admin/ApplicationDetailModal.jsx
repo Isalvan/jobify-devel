@@ -59,9 +59,9 @@ function ApplicationDetailModal({ application, onClose }) {
 
                             <div className="col-12">
                                 <h6 className="fw-bold text-primary mb-3">Curriculum Vitae</h6>
-                                {application.cv_url ? (
+                                {application.cv ? (
                                     <a 
-                                        href={api.getFileUrl(application.cv_url)} 
+                                        href={api.getFileUrl(application.cv)} 
                                         target="_blank" 
                                         rel="noopener noreferrer"
                                         className="btn btn-outline-dark d-inline-flex align-items-center gap-2"

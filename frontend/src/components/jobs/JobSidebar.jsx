@@ -25,10 +25,6 @@ function JobSidebar({ oferta }) {
                     ) : (
                         <h3 className="h5 fw-bold mb-1">{oferta.empresa?.nombre}</h3>
                     )}
-                    <div className="d-flex align-items-center justify-content-center gap-1 text-success small fw-medium">
-                        <span className="material-symbols-outlined" style={{fontSize: '16px'}}>verified</span>
-                        Empresa verificada
-                    </div>
                 </div>
 
                 {oferta.empresa?.web && (

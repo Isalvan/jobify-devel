@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppProvider';
 import './css/LoginPage.css';
 
@@ -13,6 +13,7 @@ function LoginPage() {
 
     const { login } = useContext(AppContext);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleSubmit = async function (e) {
         e.preventDefault();
@@ -21,7 +22,7 @@ function LoginPage() {
 
         try {
             await login(email, password, remember);
-            navigate('/');
+            navigate(location.state?.returnUrl || '/');
         } catch (err) {
             setError(err.message || 'Error al iniciar sesión');
         } finally {
@@ -106,9 +107,6 @@ function LoginPage() {
                                 Recuérdame
                             </label>
                         </div>
-                        <a href="/forgot-password" className="text-primary text-decoration-none small fw-medium">
-                            ¿Olvidaste tu contraseña?
-                        </a>
                     </div>
 
                     {/* Submit Button */}
@@ -129,7 +127,7 @@ function LoginPage() {
                         {loading ? 'Ingresando...' : 'Iniciar Sesión'}
                     </button>
                 </form>
-                <div className="mt-4 pt-3 border-top">
+                {import.meta.env.DEV && <div className="mt-4 pt-3 border-top">
                     <p className="small text-center text-muted mb-3 fw-bold">Acceso Rápido (Solo Desarrollo)</p>
                     <div className="d-flex gap-2 justify-content-center flex-wrap">
                         <button 
@@ -161,7 +159,7 @@ function LoginPage() {
                             Admin
                         </button>
                     </div>
-                </div>
+                </div>}
             </div>
         </div>
     );

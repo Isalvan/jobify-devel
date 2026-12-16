@@ -4,6 +4,10 @@ import { AppContext } from '../contexts/AppProvider';
 import './css/RegistroPage.css';
 
 function RegistroPage() {
+    const [tipo, setTipo] = useState('CANDIDATO');
+    const [sector, setSector] = useState('');
+    const [tamanoEmpresa, setTamanoEmpresa] = useState('1-10');
+    const [web, setWeb] = useState('');
     const [nombre, setNombre] = useState('');
     const [apellidos, setApellidos] = useState('');
     const [fechaNacimiento, setFechaNacimiento] = useState('');
@@ -21,6 +25,7 @@ function RegistroPage() {
 
     const { register } = useContext(AppContext);
     const navigate = useNavigate();
+    const esEmpresa = tipo === 'EMPRESA';
 
     const handleSubmit = async function (e) {
         e.preventDefault();
@@ -35,15 +40,17 @@ function RegistroPage() {
         setLoading(true);
         try {
             const payload = {
+                tipo,
                 name: nombre,
                 email,
                 password,
                 password_confirmation: confirmPassword,
-                apellidos,
                 telefono,
-                fecha_nacimiento: fechaNacimiento,
                 descripcion,
                 ubicacion: localizacion,
+                ...(esEmpresa
+                    ? { sector, tamano_empresa: tamanoEmpresa, web }
+                    : { apellidos, fecha_nacimiento: fechaNacimiento }),
             };
 
             await register(payload);
@@ -69,7 +76,22 @@ function RegistroPage() {
 
                 <div className="text-center mb-5">
                     <h1 className="fw-bold mb-2 text-gradient display-6">Crea tu cuenta</h1>
-                    <p className="text-muted">Únete a Jobify y encuentra tu próximo empleo</p>
+                    <p className="text-muted">Únete a Jobify y {esEmpresa ? 'encuentra a tu próximo fichaje' : 'encuentra tu próximo empleo'}</p>
+                </div>
+
+                <div className="btn-group w-100 mb-4" role="group" aria-label="Tipo de cuenta">
+                    {[['CANDIDATO', 'Busco empleo'], ['EMPRESA', 'Soy una empresa']].map(([valor, texto]) => (
+                        <button
+                            key={valor}
+                            type="button"
+                            className={`btn ${tipo === valor ? 'btn-primary' : 'btn-outline-primary'}`}
+                            aria-pressed={tipo === valor}
+                            onClick={() => setTipo(valor)}
+                            disabled={loading}
+                        >
+                            {texto}
+                        </button>
+                    ))}
                 </div>
 
                 <form onSubmit={handleSubmit}>
@@ -89,6 +111,7 @@ function RegistroPage() {
                             </div>
                         </div>
 
+                        {!esEmpresa && (
                         <div className="col-12 col-md-6">
                             <label className="form-label fw-medium small text-muted">Apellidos <span className="text-danger">*</span></label>
                             <div className="input-group-premium">
@@ -103,6 +126,7 @@ function RegistroPage() {
                                 />
                             </div>
                         </div>
+                        )}
 
                         <div className="col-12 col-md-6">
                             <label className="form-label fw-medium small text-muted">Email <span className="text-danger">*</span></label>
@@ -121,6 +145,7 @@ function RegistroPage() {
                             </div>
                         </div>
 
+                        {!esEmpresa && (
                         <div className="col-12 col-md-6">
                             <label className="form-label fw-medium small text-muted">Fecha de Nacimiento <span className="text-danger">*</span></label>
                             <div className="input-group-premium">
@@ -134,6 +159,7 @@ function RegistroPage() {
                                 />
                             </div>
                         </div>
+                        )}
 
                         <div className="col-12 col-md-6">
                             <label className="form-label fw-medium small text-muted">Contraseña <span className="text-danger">*</span></label>
@@ -212,13 +238,42 @@ function RegistroPage() {
                             </div>
                         </div>
 
+                        {esEmpresa && (
+                            <>
+                            <div className="col-12 col-md-6">
+                                <label className="form-label fw-medium small text-muted">Sector <span className="text-danger">*</span></label>
+                                <div className="input-group-premium">
+                                    <span className="material-symbols-outlined text-primary ms-2">business</span>
+                                    <input type="text" placeholder="Tecnología, sanidad..." value={sector} onChange={(e) => setSector(e.target.value)} disabled={loading} required />
+                                </div>
+                            </div>
+                            <div className="col-12 col-md-6">
+                                <label className="form-label fw-medium small text-muted">Tamaño <span className="text-danger">*</span></label>
+                                <div className="input-group-premium">
+                                    <span className="material-symbols-outlined text-primary ms-2">groups</span>
+                                    <select className="form-select border-0 shadow-none" value={tamanoEmpresa} onChange={(e) => setTamanoEmpresa(e.target.value)} disabled={loading}>
+                                        {['1-10', '11-50', '51-200', '201-500', '+500'].map(t => <option key={t} value={t}>{t}</option>)}
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="col-12 col-md-6">
+                                <label className="form-label fw-medium small text-muted">Web</label>
+                                <div className="input-group-premium">
+                                    <span className="material-symbols-outlined text-primary ms-2">language</span>
+                                    <input type="url" placeholder="https://tuempresa.com" value={web} onChange={(e) => setWeb(e.target.value)} disabled={loading} />
+                                </div>
+                            </div>
+                            </>
+                        )}
+
                         <div className="col-12">
-                            <label className="form-label fw-medium small text-muted">Descripción</label>
+                            <label className="form-label fw-medium small text-muted">Descripción {esEmpresa && <span className="text-danger">*</span>}</label>
                             <div className="input-group-premium align-items-start">
                                 <span className="material-symbols-outlined text-primary ms-2 mt-2">description</span>
                                 <textarea
                                     className="form-control border-0 shadow-none"
-                                    placeholder="Cuéntanos algo sobre ti"
+                                    placeholder={esEmpresa ? 'Cuéntanos a qué os dedicáis' : 'Cuéntanos algo sobre ti'}
+                                    required={esEmpresa}
                                     rows={3}
                                     value={descripcion}
                                     onChange={(e) => setDescripcion(e.target.value)}
