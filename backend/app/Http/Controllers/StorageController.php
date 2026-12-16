@@ -2,21 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ArchivoPrivado;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StorageController extends Controller
 {
-    public function download($path)
+    public function download(Request $request, string $path)
     {
-        // Decode URL components just in case, though Laravel routing handles it usually
-        // But since we use a greedy pattern matching in route, we receive the full relative path
+        $privado = ArchivoPrivado::es($path);
 
-        if (!Storage::disk('public')->exists($path)) {
+        if ($privado && !$request->hasValidRelativeSignature()) {
+            abort(403, 'El enlace no es válido o ha caducado.');
+        }
+
+        $disco = $privado ? ArchivoPrivado::disco($path) : Storage::disk('public');
+
+        if (!$disco->exists($path)) {
             abort(404, 'File not found');
         }
 
-        return Storage::disk('public')->response($path);
+        return $disco->response($path);
     }
 }

@@ -10,7 +10,10 @@ use App\Http\Requests\StoreAplicacionRequest;
 use App\Http\Requests\UpdateAplicacionRequest;
 use App\Http\Resources\AplicacionResource;
 use Illuminate\Http\Request;
+use App\Support\ArchivoPrivado;
 use App\Support\QueryHelper;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use OpenApi\Annotations as OA;
 
 class AplicacionController extends Controller
@@ -33,7 +36,7 @@ class AplicacionController extends Controller
         $user = $request->user();
 
         if ($user->esAdministrador()) {
-            $query = Aplicacion::with(['candidato.usuario', 'trabajo.empresa.usuario']);
+            $query = Aplicacion::with(['candidato.usuario', 'trabajo.empresa.usuario', 'documentos']);
 
             if ($request->has('search')) {
                 $search = QueryHelper::escapeLike($request->input('search'));
@@ -60,8 +63,8 @@ class AplicacionController extends Controller
             );
         }
 
-        if ($user->empresa) {
-            $query = Aplicacion::porEmpresa($user->empresa->id)
+        if ($empresa = $user->empresaGestionada()) {
+            $query = Aplicacion::porEmpresa($empresa->id)
                 ->with(['candidato.usuario', 'trabajo', 'documentos']);
 
             if ($request->has('trabajo_id')) {
@@ -72,6 +75,13 @@ class AplicacionController extends Controller
         }
 
         return response()->json([], 200);
+    }
+
+    public function show(Aplicacion $aplicacion)
+    {
+        $this->authorize('view', $aplicacion);
+
+        return new AplicacionResource($aplicacion->load(['candidato.usuario', 'trabajo.empresa.usuario', 'documentos']));
     }
 
     /**
@@ -98,6 +108,10 @@ class AplicacionController extends Controller
 
         $validated = $request->validated();
 
+        if (Trabajo::findOrFail($validated['trabajo_id'])->estado !== 'publicado') {
+            return response()->json(['message' => 'Esta oferta no admite candidaturas.'], 422);
+        }
+
         $exists = Aplicacion::where('trabajo_id', $validated['trabajo_id'])
             ->where('candidato_id', $candidato->id)
             ->exists();
@@ -115,14 +129,12 @@ class AplicacionController extends Controller
 
         $path = null;
         if ($request->hasFile('cv_file')) {
-            $path = $request->file('cv_file')->store('cvs', 'public');
+            $path = $request->file('cv_file')->store('cvs', 'local');
         } elseif ($request->boolean('use_profile_cv') && $candidato->url_cv) {
-            // Assuming url_cv is a relative path in public disk (e.g. cvs_perfil/file.pdf)
-            // Check if it exists in public disk
-            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($candidato->url_cv)) {
-                $newPath = 'cvs/copy_' . time() . '_' . basename($candidato->url_cv);
-                \Illuminate\Support\Facades\Storage::disk('public')->copy($candidato->url_cv, $newPath);
-                $path = $newPath;
+            $disco = ArchivoPrivado::disco($candidato->url_cv);
+            if ($disco->exists($candidato->url_cv)) {
+                $path = 'cvs/' . Str::random(40) . '.' . pathinfo($candidato->url_cv, PATHINFO_EXTENSION);
+                Storage::disk('local')->put($path, $disco->get($candidato->url_cv));
             }
         }
 

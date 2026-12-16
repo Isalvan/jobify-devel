@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ArchivoPrivado;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\TrabajoResource;
@@ -29,7 +30,7 @@ class AplicacionResource extends JsonResource
             'candidato' => new CandidatoResource($this->whenLoaded('candidato')),
             'cv' => $this->whenLoaded('documentos', function () {
                 $path = $this->documentos->where('tipo', 'cv')->first()?->ruta_archivo;
-                return $path ? 'storage/' . $path : null;
+                return ArchivoPrivado::url($path);
             }),
         ];
     }

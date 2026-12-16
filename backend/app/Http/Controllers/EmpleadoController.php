@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Empleado;
-use App\Http\Requests\StoreEmpleadoRequest;
 use App\Http\Requests\UpdateEmpleadoRequest;
 use App\Http\Resources\EmpleadoResource;
 use Illuminate\Http\Request;
@@ -36,30 +35,6 @@ class EmpleadoController extends Controller
         }
 
         return response()->json([], 200);
-    }
-
-    /**
-     * @OA\Post(
-     *     path="/api/empleados",
-     *     summary="Registrar empleado",
-     *     tags={"Empleados"},
-     *     @OA\RequestBody(
-     *         required=true,
-     *         @OA\JsonContent(ref="#/components/schemas/StoreEmpleadoRequest")
-     *     ),
-     *     @OA\Response(
-     *         response=201,
-     *         description="Empleado creado"
-     *     )
-     * )
-     */
-    public function store(StoreEmpleadoRequest $request)
-    {
-        $this->authorize('create', Empleado::class);
-
-        $empresa = $request->user()->empresa;
-
-        return response()->json(['message' => 'Funcionalidad de crear empleado requiere lógica de usuario.'], 501);
     }
 
     /**

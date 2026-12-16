@@ -82,7 +82,7 @@ class UpdateUsuarioRequest extends FormRequest
             'password' => ['sometimes', 'confirmed', Password::defaults()],
             'telefono' => ['nullable', 'string', 'max:20'],
             'foto_perfil' => ['nullable'], // Allow string or file, validation handled in controller for file
-            'estado' => ['sometimes', 'in:activo,inactivo,pendiente'],
+            'estado' => ['sometimes', 'in:ACTIVO,INACTIVO'],
         ];
     }
 }

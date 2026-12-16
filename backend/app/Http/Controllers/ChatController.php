@@ -57,7 +57,7 @@ class ChatController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $query = $conversacion->mensajes()->with('sender');
+        $query = $conversacion->mensajes()->with('sender:id,nombre,foto_perfil');
 
         if ($request->has('after_id')) {
             $query->where('id', '>', $request->after_id);
@@ -106,6 +106,10 @@ class ChatController extends Controller
                 return response()->json(['message' => 'Cannot chat with yourself'], 400);
             }
 
+            if (!$user->puedeChatearCon(Usuario::findOrFail($recipientId))) {
+                return response()->json(['message' => 'Solo puedes chatear si hay una candidatura entre ambos.'], 403);
+            }
+
             $ids = [min($user->id, $recipientId), max($user->id, $recipientId)];
             $conversacion = Conversacion::firstOrCreate([
                 'user_one_id' => $ids[0],
@@ -123,7 +127,7 @@ class ChatController extends Controller
             return $msg;
         });
 
-        return response()->json($message->load('sender'), 201);
+        return response()->json($message->load('sender:id,nombre,foto_perfil'), 201);
     }
 
     /**

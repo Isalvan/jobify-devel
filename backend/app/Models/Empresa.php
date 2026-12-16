@@ -78,6 +78,11 @@ class Empresa extends Model
      *
      * @var array<int, string>
      */
+    protected static function booted(): void
+    {
+        static::deleting(fn (Empresa $empresa) => $empresa->empleados()->delete());
+    }
+
     protected $fillable = [
         'usuario_id',
         'descripcion',

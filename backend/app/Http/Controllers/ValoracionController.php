@@ -48,8 +48,9 @@ class ValoracionController extends Controller
             abort(403, 'Solo los candidatos pueden realizar valoraciones.');
         }
 
-
-        $data = $request->validated();
+        if (!$user->candidato->aplicaciones()->where('trabajo_id', $request->trabajo_id)->exists()) {
+            abort(403, 'Solo puedes valorar ofertas a las que has aplicado.');
+        }
 
         $valoracion = Valoracion::updateOrCreate(
             [

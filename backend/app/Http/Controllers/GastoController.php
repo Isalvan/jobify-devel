@@ -34,7 +34,10 @@ class GastoController extends Controller
 
         $query = Gasto::with('empresa.usuario');
 
-        if ($request->has('empresa_id') && $request->empresa_id) {
+        // Una empresa solo ve lo suyo; el filtro por empresa es cosa del admin
+        if (!$request->user()->esAdministrador()) {
+            $query->where('empresa_id', $request->user()->empresa?->id);
+        } elseif ($request->filled('empresa_id')) {
             $query->where('empresa_id', $request->empresa_id);
         }
 
@@ -83,7 +86,10 @@ class GastoController extends Controller
 
         $query = Gasto::query();
 
-        if ($request->has('empresa_id') && $request->empresa_id) {
+        // Una empresa solo ve lo suyo; el filtro por empresa es cosa del admin
+        if (!$request->user()->esAdministrador()) {
+            $query->where('empresa_id', $request->user()->empresa?->id);
+        } elseif ($request->filled('empresa_id')) {
             $query->where('empresa_id', $request->empresa_id);
         }
 

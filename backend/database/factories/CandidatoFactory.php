@@ -18,7 +18,7 @@ class CandidatoFactory extends Factory
             'fecha_nacimiento' => fake()->date(),
             'descripcion' => fake()->realText(300),
             'ubicacion' => fake()->city(),
-            'url_cv' => fake()->url(),
+            'url_cv' => null,
             'created_at' => fake()->dateTimeBetween('-2 years', 'now'),
             'updated_at' => fake()->dateTimeBetween('-1 year', 'now'),
         ];

@@ -27,7 +27,7 @@ class UsuarioController extends Controller
     {
         $this->authorize('viewAny', Usuario::class);
         
-        $query = Usuario::query();
+        $query = Usuario::with('empresa');
 
         if ($request->has('search')) {
             $search = QueryHelper::escapeLike($request->input('search'));
@@ -92,6 +92,11 @@ class UsuarioController extends Controller
 
         $validated = $request->validated();
 
+        // Activar o desactivar cuentas es cosa del admin
+        if (!$request->user()->esAdministrador()) {
+            unset($validated['estado']);
+        }
+
         if (isset($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         }
@@ -102,6 +107,10 @@ class UsuarioController extends Controller
         }
 
         $usuario->update($validated);
+
+        if ($usuario->estado !== 'ACTIVO') {
+            $usuario->tokens()->delete();
+        }
 
         return new UsuarioResource($usuario);
     }

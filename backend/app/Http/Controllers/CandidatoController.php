@@ -107,7 +107,7 @@ class CandidatoController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('cv_file')) {
-            $path = $request->file('cv_file')->store('cvs_perfil', 'public');
+            $path = $request->file('cv_file')->store('cvs_perfil', 'local');
             $data['url_cv'] = $path;
         }
 

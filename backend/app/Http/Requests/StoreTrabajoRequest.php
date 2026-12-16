@@ -74,7 +74,7 @@ class StoreTrabajoRequest extends FormRequest
             'ubicacion' => ['required', 'string', 'max:255'],
             'tipo_trabajo' => ['required', 'in:Tiempo Completo,Medio Tiempo,Freelance,Temporal'],
             'modalidad' => ['required', 'in:PRESENCIAL,REMOTO,HIBRIDO'],
-            'estado' => ['nullable', 'in:publicado,borrador,archivado'],
+            'estado' => ['nullable', 'in:publicado,borrador,cerrado'],
         ];
     }
 }
